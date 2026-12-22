@@ -105,6 +105,7 @@
       </div>
       <div id="welcome" class="choices" hidden>
         <span class="label">Christmas message</span>
+        <button class="action" id="welcomeAtStart"></button>
         <button class="action" id="welcomeShow">View</button>
       </div>
     </section>
@@ -235,6 +236,8 @@
       b.classList.toggle('on', Boolean(screen.mapOptions[b.dataset.id]));
       b.setAttribute('aria-pressed', Boolean(screen.mapOptions[b.dataset.id]));
     }
+    $('welcomeAtStart').textContent = `Show at start: ${screen.welcomeAtStart ? 'On' : 'Off'}`;
+    $('welcomeAtStart').classList.toggle('on', screen.welcomeAtStart);
     $('level').textContent = `${screen.brightness}%`;
     $('nightDim').textContent = screen.night ? `Dim ${screen.night.from}–${screen.night.to}: ${screen.nightDim ? 'On' : 'Off'}` : '';
     $('nightDim').hidden = !screen.night;
@@ -431,6 +434,7 @@
   // Only offered when config.json has a welcome title or message.
   window.radar.welcomeGet().then((text) => { hasWelcome = Boolean(text.title || text.message); $('welcome').hidden = !hasWelcome; });
   $('welcomeShow').addEventListener('click', () => window.radar.welcomeShow());
+  $('welcomeAtStart').addEventListener('click', () => setDisplay({ welcomeAtStart: !screen.welcomeAtStart }));
   // Updates (src/update.js). Checking needs Wi-Fi. Installing needs a second tap, because it
   // restarts the app (and, with power-cut protection on, the whole device, twice).
   let updating = false, updateConfirm = null;

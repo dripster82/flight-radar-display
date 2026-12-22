@@ -31,7 +31,7 @@ const MAP_OPTIONS = [
   { id: 'trails', name: 'Trails', query: 'allTracks' },                       // the path each aircraft has flown
   { id: 'large', name: 'Larger aircraft', query: 'iconScale=1.6&labelScale=1.3' },
 ];
-let settings = { brightness: 100, nightDim: true, theme: 'navy', mapStyle: 'radar', mapOptions: {}, welcomeShown: false };
+let settings = { brightness: 100, nightDim: true, theme: 'navy', mapStyle: 'radar', mapOptions: {}, welcomeAtStart: true };
 
 function backlight() {
   try {
@@ -66,7 +66,7 @@ function get() {
 function update(patch) {
   if (Number.isFinite(patch.brightness)) settings.brightness = Math.min(100, Math.max(MIN_PERCENT, Math.round(patch.brightness)));
   if (typeof patch.nightDim === 'boolean') settings.nightDim = patch.nightDim;
-  if (patch.welcomeShown === true) settings.welcomeShown = true; // set once the welcome message has been dismissed
+  if (typeof patch.welcomeAtStart === 'boolean') settings.welcomeAtStart = patch.welcomeAtStart; // Settings > Screen > Christmas message
   if (THEMES.some((theme) => theme.id === patch.theme)) settings.theme = patch.theme;
   if (MAP_STYLES.some((style) => style.id === patch.mapStyle)) settings.mapStyle = patch.mapStyle;
   for (const { id } of MAP_OPTIONS) {

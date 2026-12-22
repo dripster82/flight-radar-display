@@ -55,7 +55,7 @@ save_defaults() {
   fi
   sudo chmod 700 "$ETC/defaults/wifi"
   if [ "${1:-}" = --show-welcome ] && sudo test -f "$ETC/defaults/settings/display.json"; then
-    sudo python3 -c 'import json, sys; f = sys.argv[1]; d = json.load(open(f)); d["welcomeShown"] = False; json.dump(d, open(f, "w"))' "$ETC/defaults/settings/display.json"
+    sudo python3 -c 'import json, sys; f = sys.argv[1]; d = json.load(open(f)); d["welcomeAtStart"] = True; json.dump(d, open(f, "w"))' "$ETC/defaults/settings/display.json"
     echo "  the welcome message will be shown at the next start"
   fi
   echo "  $(sudo du -sh "$ETC/defaults" | cut -f1) saved in $ETC/defaults"

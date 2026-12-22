@@ -140,9 +140,10 @@ shows what is in force.
 - **Splash:** `scripts/install.sh` replaces the start-up text with a plain radar splash
   (`assets/splash.svg`). The panel is portrait and the splash is drawn before anything can rotate
   the picture, so a pre-turned copy is used, chosen by `splashRotation` (or `screenRotation`).
-- **Welcome message:** if `welcome` in `config.json` has a title or message, it is shown once over
-  the whole screen at the first start, and a touch dismisses it for good. To have it shown again
-  (for the last set-up before the device is wrapped): `scripts/protect.sh enable --show-welcome`.
+- **Welcome message:** if `welcome` in `config.json` has a title or message, it is shown over the
+  whole screen at every start until **Show at start** is switched off in Settings > Screen; a touch
+  puts it away until the next start, and View shows it any time. To switch it back on from the
+  command line (for the last set-up before the device is wrapped): `scripts/protect.sh enable --show-welcome`.
 
 ## What is on screen
 
@@ -198,7 +199,7 @@ shows what is in force.
 | `fr24HidePanel` | Leave out, or `true`: the promotional panel that the free Flightradar24 page keeps down its right-hand side is hidden, so the map has the whole screen. `false` shows it. If the site is redesigned and the panel comes back, the element to hide is named in `src/fr24.js`. |
 | `screenRotation` | 90 or 270 turns the portrait Touch Display 2 to landscape (whichever way up the enclosure holds it); 0 leaves the picture alone. Applied each time the kiosk starts. |
 | `splashRotation` | Optional. The same for the start-up splash, if it comes out the other way up from the app. Re-run `scripts/install.sh` after changing it. |
-| `welcome` | `title` and `message` shown once at the first start; leave both empty for none. |
+| `welcome` | `title` and `message` shown at every start until switched off in Settings; leave both empty for none. |
 | `kiosk` | Full screen with no window frame. |
 
 `distanceUnits` and `rangeRings` are applied by `scripts/install.sh`; re-run it on the device after changing them.

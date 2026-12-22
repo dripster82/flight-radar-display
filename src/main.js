@@ -269,10 +269,10 @@ function select(name) {
   tabs.wifi.view.webContents.send('active', active); // lets the settings page refresh when shown
 }
 
-// A message shown once over the whole screen, the first time the device is switched on: the
-// "welcome" title and message in config.json. It stays until the screen is touched, and then does not
-// come back by itself (the choice is kept with the other settings); Settings can show it again.
-// `scripts/protect.sh enable --show-welcome` arms it again.
+// A message shown over the whole screen each time the device is switched on: the "welcome" title
+// and message in config.json. A touch puts it away until the next start. It keeps coming back at
+// every start until "Show at start" is switched off in Settings > Screen; View there shows it any time.
+// `scripts/protect.sh enable --show-welcome` switches "Show at start" back on.
 const welcomeText = () => ({ title: String((config.welcome || {}).title || ''), message: String((config.welcome || {}).message || '') });
 function showWelcome() {
   const text = welcomeText();
@@ -284,8 +284,8 @@ function showWelcome() {
   welcomeView.webContents.loadFile(path.join(__dirname, 'welcome.html'));
   layout();
 }
-function showWelcomeOnce() {
-  if (!display.get().welcomeShown) showWelcome();
+function showWelcomeAtStart() {
+  if (display.get().welcomeAtStart) showWelcome();
 }
 ipcMain.handle('welcome:get', welcomeText);
 ipcMain.on('welcome:show', showWelcome); // "View Christmas message" in Settings
@@ -294,7 +294,6 @@ ipcMain.on('welcome:done', () => {
   win.contentView.removeChildView(welcomeView);
   welcomeView.webContents.close();
   welcomeView = null;
-  display.update({ welcomeShown: true });
 });
 
 // True while a web tab is on a site other than its own (any address under flightradar24.com counts
@@ -639,7 +638,7 @@ app.whenReady().then(() => {
   keyboardView.webContents.loadFile(path.join(__dirname, 'keyboard.html'));
   keyboardView.setVisible(false);
   win.contentView.addChildView(keyboardView);
-  showWelcomeOnce();
+  showWelcomeAtStart();
   layout();
   select(active);
 
