@@ -648,7 +648,7 @@ app.whenReady().then(() => {
     gpsFixAt = Date.now();
     controlFeedFromGps(position);
     followGps(position);
-  });
+  }, () => current || home, (text) => log('gps', text));
   alignReceiver();
   // Nothing else starts the feeder at boot (see scripts/install-fr24.sh), so when it is not
   // waiting for GPS it is started here.
