@@ -35,6 +35,11 @@ fi
 # The desktop's own panel and wallpaper start alongside this script and would be on show until the
 # app is up, so they are closed (lwrespawn is what would bring them straight back).
 pkill -f lwrespawn; pkill -f wf-panel-pi; pkill -f 'pcmanfm.*--desktop'
+# The start-up splash goes when the desktop starts; the same picture is shown behind everything
+# until the app's window covers it, so there is no blank or desktop screen in between.
+if command -v swaybg >/dev/null && [ -f "$REPO/assets/splash-0.png" ]; then
+  swaybg -c '#0b1622' -i "$REPO/assets/splash-0.png" -m fit &
+fi
 
 while true; do
   KIOSK=1 "$REPO/vendor/electron/electron" "$REPO" --ozone-platform-hint=auto

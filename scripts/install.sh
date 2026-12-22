@@ -181,6 +181,51 @@ else
   echo "skipped (plymouth is not installed)"
 fi
 
+step "Faster start-up"
+# Measured on the Pi 4: the screen's driver loaded 9 s in, so the splash could not show before then,
+# and the desktop waited for the network (about 20 s, most of it the network service starting up)
+# before the app could start. These changes put the splash up within a few seconds of power-on and
+# start the app without waiting for Wi-Fi; Wi-Fi, the feeder and the Flightradar24 tab catch up.
+# 1. Load the screen's driver from the start-up image, so the splash is drawn as early as possible.
+# The panel sits behind an I2C switch, so its bus drivers are needed too, or the driver waits for them.
+for module in i2c_bcm2835 i2c_mux_pinctrl vc4 rpi_panel_v2_regulator panel_ilitek_ili9881c; do
+  grep -qx "$module" /etc/initramfs-tools/modules 2>/dev/null || echo "$module" | sudo tee -a /etc/initramfs-tools/modules >/dev/null
+done
+newest_image="$(ls -t /boot/firmware/initramfs* 2>/dev/null | head -1)"
+if [ -x /usr/sbin/update-initramfs ] && [ -n "$newest_image" ] && [ /etc/initramfs-tools/modules -nt "$newest_image" ]; then
+  sudo /usr/sbin/update-initramfs -u && echo "screen driver now loads at the very start"   # takes a minute
+fi
+# 2. No pause before the system starts, and no looking for a camera there is not.
+for setting in boot_delay=0 camera_auto_detect=0; do
+  key="${setting%%=*}"
+  if [ -f /boot/firmware/config.txt ] && ! grep -qx "$setting" /boot/firmware/config.txt; then
+    sudo sed -i "/^$key=/d" /boot/firmware/config.txt
+    echo "$setting" | sudo tee -a /boot/firmware/config.txt >/dev/null
+  fi
+done
+# 3. Things a display on a shelf never uses: first-boot setup, printing, Bluetooth, network drives,
+#    disk automounting, bootloader update checks and the daily package checks (updates come from
+#    Settings > About instead). Each is switched off, not removed, so it can be switched back on.
+[ -d /etc/cloud ] && sudo touch /etc/cloud/cloud-init.disabled
+for unit in cups.service cups.socket cups.path bluetooth.service rpcbind.service rpcbind.socket nfs-client.target \
+            nfs-blkmap.service udisks2.service e2scrub_reap.service rpi-eeprom-update.service glamor-test.service \
+            rp1-test.service NetworkManager-wait-online.service apt-daily.timer apt-daily-upgrade.timer man-db.timer; do
+  if systemctl is-enabled --quiet "$unit" 2>/dev/null; then sudo systemctl disable --now "$unit" >/dev/null 2>&1 && echo "switched off $unit"; fi
+done
+# 4. The desktop and the local map's web server no longer wait for the network: neither needs it.
+#    Their own unit files are copied with that wait taken out (systemd cannot remove a wait by adding
+#    to a unit), so a system update to the originals does not undo this; delete the copy to go back.
+without_wait() {   # without_wait <unit> <target to stop waiting for>
+  local unit="$1" target="${2//./\\.}" original copy="/etc/systemd/system/$1"
+  original="$(systemctl show -p FragmentPath --value "$unit")"
+  [ -n "$original" ] && [ "$original" != "$copy" ] || return 0
+  sed -E "/^(After|Wants)=/ { s/ $target( |$)/\1/; s/=$target( |$)/=/ }" "$original" | sudo tee "$copy" >/dev/null
+  echo "$unit no longer waits for $2"
+}
+without_wait systemd-user-sessions.service network.target
+without_wait lighttpd.service network-online.target
+sudo systemctl daemon-reload
+
 step "Kiosk on boot"
 if command -v raspi-config >/dev/null; then
   sudo raspi-config nonint do_boot_behaviour B4   # boot to desktop, logged in
